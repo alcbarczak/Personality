@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Trait Color Test</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; padding: 20px; }
+    button { padding: 8px 16px; margin: 5px; }
+    #result p { margin: 4px 0; font-size: 18px; }
+  </style>
+</head>
+<body>
+  <h1>Do you have this trait?</h1>
+  <p id="traitText"></p>
+  <div>
+    <button onclick="answer('yes')">Yes</button>
+    <button onclick="answer('no')">No</button>
+    <button onclick="resetTest()">Reset</button>
+  </div>
+  <p id="progress"></p>
+  <div id="result"></div>
+  
+  <script>
+    // Traits are defined here (can be changed easily)
+    const allTraits = [
+      { text: "Ambitious", color: "Red" },
+      { text: "Goal-oriented", color: "Red" },
+      { text: "Problem solver", color: "Red" },
+      { text: "Decisive", color: "Red" },
+      { text: "Impatient", color: "Red" },
+      { text: "Innovator", color: "Red" },
+      { text: "Convincing", color: "Red" },
+      { text: "Controlling", color: "Red" },
+      { text: "Results-oriented", color: "Red" },
+      { text: "Speed matters", color: "Red" },
+      { text: "Timekeeper", color: "Red" },
+      { text: "Independent", color: "Red" },
+      { text: "Strong-willed", color: "Red" },
+      { text: "Opinionated", color: "Red" },
+      { text: "Determined", color: "Red" },
+      { text: "Talkative", color: "Yellow" },
+      { text: "Enthusiastic", color: "Yellow" },
+      { text: "Persuasive", color: "Yellow" },
+      { text: "Creative", color: "Yellow" },
+      { text: "Optimistic", color: "Yellow" },
+      { text: "Spontaneous", color: "Yellow" },
+      { text: "Expressive", color: "Yellow" },
+      { text: "Charming", color: "Yellow" },
+      { text: "Self-centred", color: "Yellow" },
+      { text: "Sensitive", color: "Yellow" },
+      { text: "Inspiring", color: "Yellow" },
+      { text: "Needy", color: "Yellow" },
+      { text: "Communicative", color: "Yellow" },
+      { text: "Flexible", color: "Yellow" },
+      { text: "Open", color: "Yellow" },
+      { text: "Patient", color: "Green" },
+      { text: "Relaxed", color: "Green" },
+      { text: "Self-controlled", color: "Green" },
+      { text: "Reliable", color: "Green" },
+      { text: "Loyal", color: "Green" },
+      { text: "Modest", color: "Green" },
+      { text: "Understanding", color: "Green" },
+      { text: "Stable", color: "Green" },
+      { text: "Prudent", color: "Green" },
+      { text: "Discreet", color: "Green" },
+      { text: "Supportive", color: "Green" },
+      { text: "Persistent", color: "Green" },
+      { text: "Thoughtful", color: "Green" },
+      { text: "Kind", color: "Green" },
+      { text: "Considerate", color: "Green" },
+      { text: "Conscientious", color: "Blue" },
+      { text: "Systematic", color: "Blue" },
+      { text: "Conventional", color: "Blue" },
+      { text: "Objective", color: "Blue" },
+      { text: "Structured", color: "Blue" },
+      { text: "Analytical", color: "Blue" },
+      { text: "Perfectionist", color: "Blue" },
+      { text: "Takes the time", color: "Blue" },
+      { text: "Methodical", color: "Blue" },
+      { text: "Meticulous", color: "Blue" },
+      { text: "Rule follower", color: "Blue" },
+      { text: "Reflective", color: "Blue" },
+      { text: "Reserved", color: "Blue" },
+      { text: "Logical", color: "Blue" },
+      { text: "Seeks facts", color: "Blue" }
+    ];
+
+let traits = [];
+    let index = 0;
+    let scores = { Red: 0, Blue: 0, Green: 0, Yellow: 0 };
+    let totalYes = 0;
+
+    function shuffleArray(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function prepareTraits() {
+      // Group by color
+      const groups = { Red: [], Blue: [], Green: [], Yellow: [] };
+      allTraits.forEach(t => groups[t.color].push(t));
+
+      // Shuffle within groups
+      for (const c in groups) shuffleArray(groups[c]);
+
+      // Interleave traits
+      traits = [];
+      let maxLen = Math.max(...Object.values(groups).map(g => g.length));
+      for (let i = 0; i < maxLen; i++) {
+        for (const c of ["Red", "Blue", "Green", "Yellow"]) {
+          if (groups[c][i]) traits.push(groups[c][i]);
+        }
+      }
+    }
+
+    function showTrait() {
+      if (index < traits.length) {
+        document.getElementById("traitText").textContent = traits[index].text;
+        document.getElementById("progress").textContent =
+          (index + 1) + " / " + traits.length;
+      } else {
+        finish();
+      }
+    }
+
+    function answer(choice) {
+      if (choice === "yes") {
+        scores[traits[index].color]++;
+        totalYes++;
+      }
+      index++;
+      showTrait();
+    }
+
+    function finish() {
+      const resultDiv = document.getElementById("result");
+      resultDiv.innerHTML = "";
+
+      if (totalYes === 0) {
+        resultDiv.innerHTML = "<p>No traits selected. Try again!</p>";
+        return;
+      }
+
+      // Build results with percentages
+      let results = [];
+      for (const c in scores) {
+        const percent = ((scores[c] / totalYes) * 100).toFixed(1);
+        results.push({ color: c, percent: parseFloat(percent) });
+      }
+
+      // Sort by percentage (descending)
+      results.sort((a, b) => b.percent - a.percent);
+
+      // Display sorted results
+      results.forEach(r => {
+        const p = document.createElement("p");
+        p.textContent = `${r.color}: ${r.percent}%`;
+        resultDiv.appendChild(p);
+      });
+
+      document.getElementById("traitText").textContent = "";
+      document.getElementById("progress").textContent = "";
+    }
+
+    function resetTest() {
+      scores = { Red: 0, Blue: 0, Green: 0, Yellow: 0 };
+      totalYes = 0;
+      index = 0;
+      document.getElementById("result").innerHTML = "";
+      prepareTraits();
+      showTrait();
+    }
+
+    // Start the first test
+    resetTest();
+  </script>
+</body>
+</html>
